@@ -49,8 +49,8 @@ button.s{background:var(--ac2);color:var(--ac)}button:disabled{opacity:.5}
 <div id="set" class="hide">
 <div class="top"><h1>⚙️ الإعدادات</h1><button id="cset">✔ تم</button></div>
 <div class="card"><h2>الذكاء الاصطناعي</h2>
-<label>مفتاح Anthropic API (يُحفظ على جهازك فقط)</label><input type="password" id="key" placeholder="sk-ant-..." autocomplete="off">
-<label>النموذج</label><input id="model" value="claude-sonnet-5-5"></div>
+<p class="sub">الذكاء الاصطناعي مدمج في التطبيق ويعمل تلقائياً. الخانتان التاليتان اختياريتان للمتقدمين.</p><label>مفتاح مخصص (اختياري)</label><input type="password" id="key" placeholder="اتركه فارغاً" autocomplete="off">
+<label>النموذج (اختياري)</label><input id="model" placeholder="تلقائي"></div>
 <div class="card"><h2>الخط</h2>
 <label>نوع الخط</label><select id="font"><option>Cairo</option><option>Amiri</option><option>Tajawal</option><option>Tahoma</option></select>
 <label>استيراد خط من الجهاز (ttf / otf / woff)</label><input type="file" id="fontf" accept=".ttf,.otf,.woff,.woff2">
@@ -69,7 +69,7 @@ button.s{background:var(--ac2);color:var(--ac)}button:disabled{opacity:.5}
 <label>الصفحات المطلوبة (اتركه فارغاً للكتاب كاملاً) — مثال: 1-10 أو 1-10, 20-25</label><input id="range" placeholder="1-10, 20-25" inputmode="text">
 <label>أو الصق النص الذي تريد الاختبار عليه</label><textarea id="paste" placeholder="الصق المحتوى..."></textarea></div>
 
-<div class="card"><h2>2) أنماط الأسئلة وعددها ودرجة كل سؤال</h2>
+<div class="card"><h2>2) أنماط الأسئلة وعددها ودرجة كل سؤال</h2><p class="sub">فعّل نمطاً أو أكثر بالعلامة ☑ بجانب اسمه، والأنماط غير المفعّلة لن تظهر.</p>
 <div id="types"></div>
 <div class="tot" id="grand"></div>
 <label>إضافة نمط جديد أو فكرة سؤال</label>
@@ -93,12 +93,18 @@ button.s{background:var(--ac2);color:var(--ac)}button:disabled{opacity:.5}
 <div class="chk"><input type="checkbox" id="c_ins" checked><span>إضافة تعليمات الامتحان</span></div>
 <textarea id="ins">أجب عن جميع الأسئلة. اكتب بخط واضح. لا يُسمح باستخدام الهاتف.</textarea></div>
 
+<div class="card"><h2>📚 بنك الأسئلة (للمقرر الحالي)</h2><div id="binfo" class="sub"></div>
+<p class="sub">المقرر = «اسم المادة» في حقول الترويسة بالأسفل.</p>
+<button class="s" id="bgen" style="width:100%">🎲 إنشاء امتحان من البنك (بدون ذكاء اصطناعي)</button>
+<div class="row" style="margin-top:6px"><button class="s" id="bexp">⬆️ تصدير</button><button class="s" id="bimp">⬇️ استيراد</button><button class="s" id="bshow">👁 عرض/حذف</button></div>
+<input type="file" id="bimpf" accept=".json" class="hide"><div id="blist"></div></div>
+
 <button id="go" style="width:100%;font-size:16px">⚡ إنشاء الامتحان</button>
 <div id="st"></div>
 
 <div id="out" class="hide">
 <div class="tabs"><button class="s" data-t="exam">الورقة</button><button class="s" data-t="key">نموذج الإجابة</button></div>
-<div class="row"><button id="s1">💾 Word (.doc)</button><button class="s" id="s2">💾 HTML</button><button class="s" id="s3">💾 نص TXT</button><button class="s" id="pr">🖨️ طباعة / PDF</button></div>
+<div class="row"><button id="s1">💾 Word (.doc)</button><button class="s" id="s2">💾 HTML</button><button class="s" id="s3">💾 نص TXT</button><button class="s" id="tobank">📚 احفظ في البنك</button><button class="s" id="pr">🖨️ طباعة / PDF</button></div>
 <div id="exam" class="paper"></div><div id="key" class="paper hide"></div>
 <button class="s" id="rg" style="margin-top:8px">🔄 توليد نسخة أخرى</button>
 </div>
@@ -123,26 +129,26 @@ let TYPES=[
 ['shawahid','شواهد وإعراب',2,2,'شاهد من الكتاب ويُطلب إعرابه أو توضيح الشاهد'],
 ['short','أسئلة قصيرة (اذكر، علّل، قارن)',3,3,'اذكر / علل / قارن'],
 ['essay','أسئلة مقالية طويلة',1,6,'شرح وتحليل مطوّل']
-].map((t,i)=>({id:t[0],n:t[1],c:i<4||i==7?t[2]:0,m:t[3],d:t[4],o:i+1}));
+].map((t,i)=>({id:t[0],n:t[1],c:t[2],on:i<4||i==7,m:t[3],d:t[4],o:i+1}));
 function drawTypes(){
- $('types').innerHTML=TYPES.map((t,i)=>`<div class="tp"><b>${esc(t.n)}</b> <small style="color:var(--mut)">${i>8?'<a href="#" data-del="'+i+'">حذف</a>':''}</small><div class="g">
+ $('types').innerHTML=TYPES.map((t,i)=>`<div class="tp"><label class="chk" style="margin:0;color:var(--tx)"><input type="checkbox" data-i="${i}" data-k="on" ${t.on?'checked':''}> <b>${esc(t.n)}</b></label> <small style="color:var(--mut)">${i>8?'<a href="#" data-del="'+i+'">حذف</a>':''}</small><div class="g">
  <div><label>العدد</label><input type="number" min="0" data-i="${i}" data-k="c" value="${t.c}"></div>
  <div><label>درجة الجزء</label><input type="number" min="0" step="0.5" data-i="${i}" data-k="m" value="${t.m}"></div>
  <div><label>الإجمالي</label><input disabled id="tt${i}" value="${t.c*t.m}"></div>
  <div><label>الترتيب</label><input type="number" min="1" data-i="${i}" data-k="o" value="${t.o}"></div></div></div>`).join('');
  total();
 }
-function total(){TYPES.forEach((t,i)=>{const e=$('tt'+i);if(e)e.value=t.c*t.m});const g=TYPES.reduce((s,t)=>s+t.c*t.m,0);$('grand').textContent='مجموع درجات الامتحان: '+g}
-$('types').addEventListener('input',e=>{const d=e.target.dataset;if(d.i==null)return;TYPES[d.i][d.k]=+e.target.value;total()});
+function total(){TYPES.forEach((t,i)=>{const e=$('tt'+i);if(e)e.value=t.c*t.m});const g=TYPES.reduce((s,t)=>s+(t.on?t.c*t.m:0),0);$('grand').textContent='مجموع درجات الامتحان: '+g}
+$('types').addEventListener('input',e=>{const d=e.target.dataset;if(d.i==null)return;TYPES[d.i][d.k]=d.k==='on'?e.target.checked:+e.target.value;total()});
 $('types').addEventListener('click',e=>{if(e.target.dataset.del){e.preventDefault();TYPES.splice(+e.target.dataset.del,1);drawTypes()}});
-$('addt').onclick=()=>{const n=$('cn').value.trim();if(!n)return;TYPES.push({id:'custom'+TYPES.length,n,c:2,m:2,d:$('ci').value.trim()||n,o:TYPES.length+1});$('cn').value=$('ci').value='';drawTypes()};
+$('addt').onclick=()=>{const n=$('cn').value.trim();if(!n)return;TYPES.push({id:'custom'+TYPES.length,n,c:2,m:2,on:true,d:$('ci').value.trim()||n,o:TYPES.length+1});$('cn').value=$('ci').value='';drawTypes()};
 drawTypes();
 // ---- حقول الترويسة
 const H=[['orgt','نوع المؤسسة','مدرسة'],['org','اسم المؤسسة',''],['subj','اسم المادة',''],['code','كود المادة',''],['exam','الامتحان','الاختبار النهائي'],['time','الزمن','ساعتان'],['sec','الشعبة',''],['lev','الفرقة',''],['prog','البرنامج الدراسي',''],['sem','الفصل الدراسي',''],['yr','العام الجامعي',''],['nq','عدد الأسئلة','(تلقائي)'],['npg','عدد صفحات الأسئلة',''],['stu','اسم الطالب','..............']];
 $('hf').innerHTML=H.map(h=>`<div class="hf"><input type="checkbox" id="c_${h[0]}" ${h[0]=='nq'||h[2]||h[0]=='org'||h[0]=='subj'?'checked':''}><span>${h[1]}</span><input id="v_${h[0]}" value="${esc(h[2])}"></div>`).join('');
 // ---- الإعدادات
 $('oset').onclick=()=>$('set').classList.remove('hide');$('cset').onclick=()=>{$('set').classList.add('hide');LS.s('ak',$('key').value.trim());LS.s('am',$('model').value.trim());css();last&&render()};
-$('key').value=LS.g('ak');$('model').value=LS.g('am')||'claude-sonnet-5-5';
+$('key').value=LS.g('ak');$('model').value=LS.g('am');
 let himg='',customFont=null;
 $('himg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{himg=r.result;st('تم استيراد صورة الترويسة')};r.readAsDataURL(f)};
 $('rmimg').onclick=()=>{himg='';$('himg').value=''};
@@ -188,19 +194,28 @@ function source(){
  return{text:tx.map(x=>`[صفحة ${x.n}]\n${x.t.slice(0,per)}`).join('\n'),imgs:im.map(x=>x.img),imn:im.map(x=>x.n)};
 }
 // ---- الذكاء الاصطناعي
+const BAKED='__AI_KEY__';
+const aiKey=()=>{const k=$('key').value.trim();return k||(BAKED.startsWith('__')?'':BAKED)};
 async function ai(content,max){
- const key=$('key').value.trim();if(!key){$('set').classList.remove('hide');throw new Error('أدخل مفتاح API في الإعدادات')}
- const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:$('model').value.trim()||'claude-sonnet-5-5',max_tokens:max||14000,messages:[{role:'user',content}]})});
- const d=await r.json();if(!r.ok)throw new Error(d.error?.message||('خطأ '+r.status));
- const t=d.content.map(c=>c.text||'').join('');const m=t.match(/[\[{][\s\S]*[\]}]/);return JSON.parse(m?m[0]:t);
+ const key=aiKey();if(!key){$('set').classList.remove('hide');throw new Error('الذكاء الاصطناعي غير مفعّل في هذه النسخة')}
+ const mdl=$('model').value.trim();let t;
+ if(key.startsWith('sk-ant')){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:mdl||'claude-sonnet-5-5',max_tokens:max||14000,messages:[{role:'user',content}]})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error?.message||('خطأ '+r.status));t=d.content.map(c=>c.text||'').join('');
+ }else{
+  const parts=content.map(b=>b.type==='image'?{inline_data:{mime_type:'image/jpeg',data:b.source.data}}:{text:b.text});
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+(mdl||'gemini-2.5-flash')+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:max||14000}})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error?.message||('خطأ '+r.status));t=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+ }
+ const m=t.match(/[\[{][\s\S]*[\]}]/);return JSON.parse(m?m[0]:t);
 }
 const blocks=(src,txt)=>[...src.imgs.map(b=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:b}})),{type:'text',text:txt}];
 $('sug').onclick=async()=>{const s=source();if(s.text.length<50&&!s.imgs.length){st('أضف محتوى أولاً');return}
  st('جاري الاقتراح...');try{const r=await ai(blocks(s,'اقترح 6 أنماط أسئلة تعليمية مبتكرة مناسبة لهذا المحتوى. أجب بمصفوفة JSON من نصوص عربية قصيرة فقط.\n'+s.text.slice(0,8000)),1500);
- $('chips').innerHTML='';r.forEach(x=>{const c=document.createElement('span');c.className='chip';c.textContent='+ '+x;c.onclick=()=>{TYPES.push({id:'custom'+TYPES.length,n:x,c:2,m:2,d:x,o:TYPES.length+1});drawTypes();c.remove()};$('chips').appendChild(c)});st('اضغط اقتراحاً لإضافته كنمط')}catch(e){st('تعذر الاقتراح: '+e.message)}};
+ $('chips').innerHTML='';r.forEach(x=>{const c=document.createElement('span');c.className='chip';c.textContent='+ '+x;c.onclick=()=>{TYPES.push({id:'custom'+TYPES.length,n:x,c:2,m:2,on:true,d:x,o:TYPES.length+1});drawTypes();c.remove()};$('chips').appendChild(c)});st('اضغط اقتراحاً لإضافته كنمط')}catch(e){st('تعذر الاقتراح: '+e.message)}};
 async function gen(){
  const s=source();if(s.text.length<50&&!s.imgs.length){st('اختر كتاباً أو الصق نصاً أولاً');return}
- const act=TYPES.filter(t=>t.c>0);if(!act.length){st('حدد عدداً لنمط واحد على الأقل');return}
+ const act=TYPES.filter(t=>t.on&&t.c>0);if(!act.length){st('فعّل نمطاً واحداً على الأقل وحدد عدده');return}
  const spec=act.map(t=>`- النوع "${t.id}" (${t.n}): ${t.c} أجزاء، درجة كل جزء ${t.m}. الوصف: ${t.d}`).join('\n');
  const cr=['c1','c2','c3','c4'].filter(i=>$(i).checked).map(i=>$(i).nextElementSibling.textContent);
  if($('crit').value.trim())cr.push($('crit').value.trim());
@@ -264,6 +279,26 @@ $('s1').onclick=async()=>{await save(nm()+'.doc','application/msword',docHtml(fa
 $('s2').onclick=async()=>{await save(nm()+'.html','text/html',docHtml(false));await save(nm()+'-إجابة.html','text/html',docHtml(true))};
 $('s3').onclick=async()=>{await save(nm()+'.txt','text/plain',txt(false));await save(nm()+'-إجابة.txt','text/plain',txt(true))};
 $('pr').onclick=async()=>{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){await save(nm()+'.html','text/html',docHtml(false));st('افتح الملف من نافذة المشاركة ثم اطبعه من المتصفح');return}window.print()};
+
+// ---- بنك الأسئلة
+let BANK=[];try{BANK=JSON.parse(LS.g('bank')||'[]')}catch(e){}
+const bk=()=>$('v_subj').value.trim()||'عام';
+const mine=()=>BANK.filter(q=>q.book===bk());
+function binfo(){const m=mine(),c={};m.forEach(q=>c[q.type]=(c[q.type]||0)+1);$('binfo').textContent='المقرر: '+bk()+' — '+m.length+' سؤال'+(m.length?' ('+TYPES.filter(t=>c[t.id]).map(t=>t.n.split(':')[0]+' '+c[t.id]).join('، ')+')':'')}
+const saveBank=()=>{LS.s('bank',JSON.stringify(BANK));binfo()};
+$('v_subj').addEventListener('input',binfo);binfo();
+function addToBank(qs){const have=new Set(mine().map(q=>q.text));let n=0;qs.forEach(q=>{if(q.text&&!have.has(q.text)){BANK.push({...q,book:bk()});have.add(q.text);n++}});saveBank();return n}
+$('tobank').onclick=()=>{st('أُضيف '+addToBank(last||[])+' سؤال جديد إلى البنك')};
+$('bgen').onclick=()=>{const m=mine(),act=TYPES.filter(t=>t.on&&t.c>0);if(!m.length){st('البنك فارغ لهذا المقرر');return}if(!act.length){st('فعّل نمطاً واحداً على الأقل');return}
+ const out=[];act.forEach(t=>{const p=m.filter(q=>q.type===t.id).sort(()=>Math.random()-.5);if(t.id==='match'&&p.length){const q={...p[0]};q.marks=(q.pairs||[]).length*t.m;out.push(q)}else p.slice(0,t.c).forEach(q=>out.push({...q,marks:t.m}))});
+ if(!out.length){st('لا توجد في البنك أسئلة من الأنماط المفعّلة');return}
+ last=out;render();$('out').classList.remove('hide');st('تم إنشاء الامتحان من البنك ('+out.length+' سؤال)');$('out').scrollIntoView({behavior:'smooth'})};
+$('bexp').onclick=()=>{if(!mine().length){st('لا يوجد ما يُصدَّر');return}save('بنك-'+nm()+'.json','application/json',JSON.stringify(mine(),null,1))};
+$('bimp').onclick=()=>$('bimpf').click();
+$('bimpf').onchange=async e=>{try{const a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a))throw 0;st('تم استيراد '+addToBank(a)+' سؤال إلى مقرر: '+bk())}catch(x){st('ملف البنك غير صالح')}e.target.value=''};
+$('bshow').onclick=()=>{const l=$('blist');if(l.innerHTML){l.innerHTML='';return}
+ l.innerHTML=mine().map((q,i)=>`<div class="chk" style="border-bottom:1px solid var(--bd);padding:4px 0"><span style="flex:1">${esc((TYPES.find(t=>t.id===q.type)||{n:q.type}).n.split(':')[0])} — ${esc(String(q.text).slice(0,70))}</span><a href="#" data-b="${i}">حذف</a></div>`).join('')||'<p class="sub">فارغ</p>'};
+$('blist').addEventListener('click',e=>{if(e.target.dataset.b==null)return;e.preventDefault();const q=mine()[+e.target.dataset.b];BANK.splice(BANK.indexOf(q),1);saveBank();$('blist').innerHTML='';$('bshow').click()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
