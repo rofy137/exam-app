@@ -38,9 +38,13 @@ progress{height:10px;border-radius:6px;accent-color:var(--ac);margin:4px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{border-radius:18px;padding:18px 8px;display:flex;flex-direction:column;gap:3px;align-items:center;color:#fff;min-height:132px;box-shadow:0 6px 14px #0003;text-align:center;line-height:1.4}
 .tile span{font-size:34px}.tile small{font-size:12px;opacity:.9;font-weight:400}
-.t1{background:linear-gradient(135deg,#0f6e56,#2bb48f)}.t2{background:linear-gradient(135deg,#7c4dff,#b388ff)}.t3{background:linear-gradient(135deg,#ef6c00,#ffb74d);opacity:.75}.t4{background:linear-gradient(135deg,#455a64,#90a4ae)}
+.t1{background:linear-gradient(135deg,#0f6e56,#2bb48f)}.t2{background:linear-gradient(135deg,#7c4dff,#b388ff)}.t3{background:linear-gradient(135deg,#ef6c00,#ffb74d)}.t4{background:linear-gradient(135deg,#455a64,#90a4ae)}
 .stabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.stabs button{flex:1;min-width:90px}
 .view.hide,.sec.hide{display:none}
+#etb{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--ac);border-radius:10px;padding:6px;margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+#etb button{flex:1;min-width:90px;padding:7px 6px;font-size:13px}
+.paper[contenteditable=true]{outline:2px dashed #0f6e56;background:#fffef6}
+.ex{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:6px 0}.ex b{font-size:14px}.ex .row button{padding:6px 8px;font-size:13px}
 #st{font-size:13px;color:var(--mut);margin:6px 0;min-height:20px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chip{background:var(--ac2);color:var(--ac);padding:3px 10px;border-radius:99px;font-size:12px;cursor:pointer}
 .hide{display:none}
@@ -65,7 +69,7 @@ progress{height:10px;border-radius:6px;accent-color:var(--ac);margin:4px 0}
 <div class="grid">
 <button class="tile t1" id="g_create"><span>✨</span>إنشاء امتحان<small>من كتابك بالذكاء الاصطناعي</small></button>
 <button class="tile t2" id="g_bank"><span>📚</span>بنك الأسئلة<small>استيراد وتصدير وإنشاء منه</small></button>
-<button class="tile t3" id="g_exams"><span>🗂️</span>بنك الامتحانات<small>قريباً</small></button>
+<button class="tile t3" id="g_exams"><span>🗂️</span>بنك الامتحانات<small>حفظ وفتح وتعديل وتصدير</small></button>
 <button class="tile t4" id="g_set"><span>⚙️</span>الإعدادات<small>الخط · الترويسة · الألوان · الطباعة</small></button>
 </div></div>
 <div id="subbar" class="top hide"><button class="s" id="back">→ الرئيسية</button><h1 id="vt"></h1></div>
@@ -90,7 +94,7 @@ progress{height:10px;border-radius:6px;accent-color:var(--ac);margin:4px 0}
 <div class="row"><div><label>حجم الورق</label><select id="psize"><option selected>A4</option><option>A5</option><option>Letter</option></select></div><div><label>الاتجاه</label><select id="orient"><option value="portrait" selected>رأسي</option><option value="landscape">أفقي</option></select></div></div>
 <p class="sub">الهوامش 15 مم من كل جهة (مناسبة للطباعة).</p></div>
 <div class="card sec hide" id="s_ai"><h2>الذكاء الاصطناعي</h2>
-<p class="sub">الذكاء الاصطناعي مدمج في التطبيق ويعمل تلقائياً. الخانتان التاليتان اختياريتان للمتقدمين.</p><label>مفتاح مخصص (اختياري)</label><input type="password" id="key" placeholder="اتركه فارغاً" autocomplete="off">
+<p class="sub">الذكاء الاصطناعي مدمج في التطبيق ويعمل تلقائياً. الخانتان التاليتان اختياريتان للمتقدمين.</p><label>مفتاح مخصص (اختياري)</label><input type="password" id="akey" placeholder="اتركه فارغاً" autocomplete="off">
 <label>نموذج مفضّل (اختياري، يُجرَّب أولاً ثم تُجرَّب نماذج أخرى تلقائياً)</label><input id="model" placeholder="تلقائي"></div>
 </div>
 
@@ -130,11 +134,15 @@ progress{height:10px;border-radius:6px;accent-color:var(--ac);margin:4px 0}
 <div id="out" class="hide">
 <div class="tabs" id="vtabs"></div>
 <div class="tabs"><button class="s" data-t="exam">الورقة</button><button class="s" data-t="key">نموذج الإجابة</button></div>
-<div class="row"><button id="s1">💾 Word — كل النماذج</button><button class="s" id="s2">💾 HTML</button><button class="s" id="s3">💾 نص TXT</button><button class="s" id="tobank">📚 احفظ في البنك</button><button class="s" id="pr">🖨️ طباعة / PDF</button></div>
+<div class="row"><button id="sdx">💾 Word (.docx) — كل النماذج</button><button id="spdf">💾 PDF — كل النماذج</button><button class="s" id="s1">💾 Word (.doc)</button><button class="s" id="s2">💾 HTML</button><button class="s" id="s3">💾 نص TXT</button><button class="s" id="edt">✏️ تحرير الامتحان</button><button class="s" id="sx">🗂️ احفظ في بنك الامتحانات</button><button class="s" id="tobank">📚 احفظ أسئلته في بنك الأسئلة</button><button class="s" id="pr">🖨️ طباعة / PDF</button></div>
+<div id="etb" class="hide"><button id="eadd">➕ سؤال</button><button id="edel">🗑 حذف المحدد</button><button id="eundo">↩ الأصل</button><button id="edone">✔ تم</button></div>
+<p class="sub hide" id="ehint">اضغط داخل أي نص لتعديله مباشرة. لحذف سؤال اضغط داخله ثم «حذف المحدد».</p>
 <div id="exam" class="paper"></div><div id="key" class="paper hide"></div>
 <button class="s" id="rg" style="margin-top:8px">🔄 توليد نسخ أخرى (أسئلة جديدة)</button>
 </div>
 </div>
+<div id="v_exams" class="view hide"><div class="card"><h2>🗂️ بنك الامتحانات</h2><div id="einfo" class="sub"></div>
+<div class="row"><button class="s" id="eimp">⬇️ استيراد امتحان</button></div><input type="file" id="eimpf" accept=".json" class="hide"><div id="elist"></div></div></div>
 <div id="v_qbank" class="view hide"><div class="card"><h2>📚 بنك الأسئلة (للمقرر الحالي)</h2><div id="binfo" class="sub"></div>
 <label>اسم المقرر (يُربط بحقل «اسم المادة»)</label><input id="bk_name" placeholder="مثال: النحو">
 <button class="s" id="bgen" style="width:100%">🎲 إنشاء امتحان من البنك (بدون ذكاء اصطناعي)</button>
@@ -144,6 +152,7 @@ progress{height:10px;border-radius:6px;accent-color:var(--ac);margin:4px 0}
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -182,17 +191,17 @@ drawTypes();
 const H=[['orgt','نوع المؤسسة','مدرسة'],['org','اسم المؤسسة',''],['subj','اسم المادة',''],['code','كود المادة',''],['exam','الامتحان','الاختبار النهائي'],['time','الزمن','ساعتان'],['sec','الشعبة',''],['lev','الفرقة',''],['prog','البرنامج الدراسي',''],['sem','الفصل الدراسي',''],['yr','العام الجامعي',''],['nq','عدد الأسئلة','(تلقائي)'],['npg','عدد صفحات الأسئلة',''],['stu','اسم الطالب','..............']];
 $('hf').innerHTML=H.map(h=>`<div class="hf"><input type="checkbox" id="c_${h[0]}" ${h[0]=='nq'||h[2]||h[0]=='org'||h[0]=='subj'?'checked':''}><span>${h[1]}</span><input id="v_${h[0]}" value="${esc(h[2])}"></div>`).join('');
 // ---- الإعدادات
-const VIEWS={create:'إنشاء امتحان',qbank:'بنك الأسئلة'};
-function show(v){['home','v_create','v_qbank'].forEach(i=>$(i).classList.add('hide'));
+const VIEWS={create:'إنشاء امتحان',qbank:'بنك الأسئلة',exams:'بنك الامتحانات'};
+function show(v){['home','v_create','v_qbank','v_exams'].forEach(i=>$(i).classList.add('hide'));
  if(v==='home'){$('home').classList.remove('hide');$('subbar').classList.add('hide')}
- else{$('v_'+v).classList.remove('hide');$('subbar').classList.remove('hide');$('vt').textContent=VIEWS[v];if(v==='qbank'){$('bk_name').value=$('v_subj').value;binfo()}}
+ else{$('v_'+v).classList.remove('hide');$('subbar').classList.remove('hide');$('vt').textContent=VIEWS[v];if(v==='qbank'){$('bk_name').value=$('v_subj').value;binfo()}if(v==='exams')drawExams()}
  window.scrollTo(0,0)}
 $('g_create').onclick=()=>show('create');$('g_bank').onclick=()=>show('qbank');$('back').onclick=()=>show('home');
-$('g_exams').onclick=()=>alert('بنك الامتحانات سيُضاف في المرحلة الثانية');
+$('g_exams').onclick=()=>show('exams');
 $('g_set').onclick=()=>$('set').classList.remove('hide');
-$('cset').onclick=()=>{$('set').classList.add('hide');LS.s('ak',$('key').value.trim());LS.s('am',$('model').value.trim());css();last&&draw()};
+$('cset').onclick=()=>{$('set').classList.add('hide');LS.s('ak',$('akey').value.trim());LS.s('am',$('model').value.trim());css();last&&draw()};
 document.querySelectorAll('.stabs button').forEach(b=>b.onclick=()=>document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('hide',x.id!==b.dataset.sec)));
-$('key').value=LS.g('ak');$('model').value=LS.g('am');
+$('akey').value=LS.g('ak');$('model').value=LS.g('am');
 $('bk_name').oninput=e=>{$('v_subj').value=e.target.value;binfo()};
 let himg='',himgHtml='',customFont=null;
 $('himg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
@@ -247,7 +256,7 @@ function source(){
 }
 // ---- الذكاء الاصطناعي
 const BAKED='__AI_KEY__';
-const aiKey=()=>{const k=$('key').value.trim();return k||(BAKED.startsWith('__')?'':BAKED)};
+const aiKey=()=>{const k=$('akey').value.trim();return k||(BAKED.startsWith('__')?'':BAKED)};
 const GM=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-2.5-flash'];
 const parseJ=t=>{const m=t.match(/[\[{][\s\S]*[\]}]/);return JSON.parse(m?m[0]:t)};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -307,7 +316,7 @@ ${cr.map(c=>'* '+c).join('\n')}
 المحتوى:
 ${s.text}`;
  $('go').disabled=true;st('جاري إعداد الامتحان... قد يستغرق دقيقة');
- try{const r=await ai(blocks(s,prompt));last=r.questions;render();$('out').classList.remove('hide');st('تم إنشاء الامتحان ✅');$('out').scrollIntoView({behavior:'smooth'})}
+ try{const r=await ai(blocks(s,prompt));last=r.questions;render();$('out').classList.remove('hide');st('تم إنشاء الامتحان ✅ — وأُضيف '+addToBank(last)+' سؤال إلى بنك الأسئلة');$('out').scrollIntoView({behavior:'smooth'})}
  catch(e){st('تعذر الإنشاء: '+e.message)}$('go').disabled=false;
 }
 $('go').onclick=gen;$('rg').onclick=gen;
@@ -345,20 +354,22 @@ function header(vi){
 function build(key,vi){let n=0,h=key?`<div class="hd"><h2>نموذج الإجابة — النموذج ${VN[vi]}</h2></div>`:header(vi);
  groups(VERS[vi]).forEach(([t,qs],i)=>{const tot=qs.reduce((s,q)=>s+(+q.marks||0),0);h+=`<h3><span>السؤال ${ORD[i]||i+1}: ${esc(t.n)}</span><span>(${tot} درجة)</span></h3>`;qs.forEach(q=>h+=qh(q,++n,key,t.id.startsWith('custom')?'':t.id))});
  return `<div class="fr">${h}</div>`}
-function draw(){css();$('exam').innerHTML=build(false,cur);$('key').innerHTML=build(true,cur);
+let EDIT=[],EDITK=[],editing=false,lastNode=null;
+function draw(){css();$('exam').innerHTML=EDIT[cur]||build(false,cur);$('key').innerHTML=EDITK[cur]||build(true,cur);
  $('vtabs').innerHTML=VERS.map((_,i)=>`<button class="${i===cur?'':'s'}" data-v="${i}">النموذج ${VN[i]}</button>`).join('')}
-function render(){VERS=mkVers(last);cur=0;draw()}
-$('vtabs').addEventListener('click',e=>{if(e.target.dataset.v!=null){cur=+e.target.dataset.v;draw()}});
+function render(){if(editing)endEdit();VERS=mkVers(last);cur=0;EDIT=[];EDITK=[];draw()}
+$('vtabs').addEventListener('click',e=>{if(e.target.dataset.v!=null){if(editing)endEdit();cur=+e.target.dataset.v;draw()}});
 document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>['exam','key'].forEach(i=>$(i).classList.toggle('hide',i!==b.dataset.t)));
 // ---- الحفظ
-function docHtml(key){let ff='';if(customFont)ff=`@font-face{font-family:'${customFont.nm}';src:url(data:font/${customFont.ext};base64,${customFont.b64})}`;
- const body=VERS.map((_,vi)=>`<div style="page-break-after:always">${build(key,vi)}</div>`).join('');
+function docHtml(key){if(editing)endEdit();let ff='';if(customFont)ff=`@font-face{font-family:'${customFont.nm}';src:url(data:font/${customFont.ext};base64,${customFont.b64})}`;
+ const body=VERS.map((_,vi)=>`<div style="page-break-after:always">${(key?EDITK[vi]:EDIT[vi])||build(key,vi)}</div>`).join('');
  return `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc($('v_exam').value)}</title><style>${ff}body{margin:0}${css('body')}${pgcss()}</style></head><body>${body}</body></html>`}
-function txt(key){const o=[];VERS.forEach((qs0,vi)=>{let n=0;o.push('\n===== النموذج '+VN[vi]+' =====');groups(qs0).forEach(([t,qs],i)=>{o.push('\nالسؤال '+(ORD[i]||i+1)+': '+t.n);qs.forEach(q=>{n++;if(q.passage)o.push(q.passage);o.push(n+') '+q.text+' ('+q.marks+')');if(q.options)o.push(q.options.map((x,j)=>AR[j]+'- '+x).join('   '));if(key)o.push('   الإجابة: '+(q.type==='mcq'?AR[+q.answer]:q.type==='match'?(q.pairs||[]).map(p=>p.term+'←'+p.def).join(' | '):q.type==='tf'?(tfv(q.answer)?'صح':'خطأ'):q.answer)+' [ص '+q.page+']')})})});return o.join('\n')}
+function txt(key){if(editing)endEdit();const o=[];VERS.forEach((qs0,vi)=>{let n=0;o.push('\n===== النموذج '+VN[vi]+' =====');const ed=(key?EDITK[vi]:EDIT[vi]);if(ed){const t=document.createElement('div');t.innerHTML=ed.replace(/<\/(div|h3|tr|p)>/g,'\n');o.push(t.textContent);return}groups(qs0).forEach(([t,qs],i)=>{o.push('\nالسؤال '+(ORD[i]||i+1)+': '+t.n);qs.forEach(q=>{n++;if(q.passage)o.push(q.passage);o.push(n+') '+q.text+' ('+q.marks+')');if(q.options)o.push(q.options.map((x,j)=>AR[j]+'- '+x).join('   '));if(key)o.push('   الإجابة: '+(q.type==='mcq'?AR[+q.answer]:q.type==='match'?(q.pairs||[]).map(p=>p.term+'←'+p.def).join(' | '):q.type==='tf'?(tfv(q.answer)?'صح':'خطأ'):q.answer)+' [ص '+q.page+']')})})});return o.join('\n')}
+const b64of=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(bl)});
 async function save(name,mime,str){
- const C=window.Capacitor;
- if(C&&C.isNativePlatform&&C.isNativePlatform()){try{const P=C.Plugins;const b64=btoa(unescape(encodeURIComponent(str)));const r=await P.Filesystem.writeFile({path:'Exams/'+name,data:b64,directory:'DOCUMENTS',recursive:true});st('حُفظ في المستندات/Exams');await P.Share.share({title:name,url:r.uri,dialogTitle:'فتح أو مشاركة'})}catch(e){st('تعذر الحفظ: '+(e.message||e))}return}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+str],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();st('تم الحفظ: '+name);
+ const C=window.Capacitor,isB=str instanceof Blob;
+ if(C&&C.isNativePlatform&&C.isNativePlatform()){try{const P=C.Plugins;const b64=isB?await b64of(str):btoa(unescape(encodeURIComponent(str)));const r=await P.Filesystem.writeFile({path:'Exams/'+name,data:b64,directory:'DOCUMENTS',recursive:true});st('حُفظ في المستندات/Exams');await P.Share.share({title:name,url:r.uri,dialogTitle:'فتح أو مشاركة'})}catch(e){st('تعذر الحفظ: '+(e.message||e))}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(isB?str:new Blob(['\ufeff'+str],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();st('تم الحفظ: '+name);
 }
 const nm=()=>($('v_subj').value.trim()||'امتحان').replace(/[^\w\u0600-\u06FF ]/g,'');
 $('s1').onclick=async()=>{await save(nm()+'.doc','application/msword',docHtml(false));await save(nm()+'-إجابة.doc','application/msword',docHtml(true))};
@@ -385,6 +396,106 @@ $('bimpf').onchange=async e=>{try{const a=JSON.parse(await e.target.files[0].tex
 $('bshow').onclick=()=>{const l=$('blist');if(l.innerHTML){l.innerHTML='';return}
  l.innerHTML=mine().map((q,i)=>`<div class="chk" style="border-bottom:1px solid var(--bd);padding:4px 0"><span style="flex:1">${esc((TYPES.find(t=>t.id===q.type)||{n:q.type}).n.split(':')[0])} — ${esc(String(q.text).slice(0,70))}</span><a href="#" data-b="${i}">حذف</a></div>`).join('')||'<p class="sub">فارغ</p>'};
 $('blist').addEventListener('click',e=>{if(e.target.dataset.b==null)return;e.preventDefault();const q=mine()[+e.target.dataset.b];BANK.splice(BANK.indexOf(q),1);saveBank();$('blist').innerHTML='';$('bshow').click()});
+
+// ---- تحرير الامتحان
+function endEdit(){EDIT[cur]=$('exam').innerHTML;EDITK[cur]=$('key').innerHTML;editing=false;['exam','key'].forEach(i=>$(i).contentEditable='false');$('etb').classList.add('hide');$('ehint').classList.add('hide');$('edt').textContent='✏️ تحرير الامتحان'}
+$('edt').onclick=()=>{if(!VERS.length)return;if(editing){endEdit();st('تم حفظ التعديلات');return}
+ editing=true;['exam','key'].forEach(i=>$(i).contentEditable='true');$('etb').classList.remove('hide');$('ehint').classList.remove('hide');$('edt').textContent='✔ إنهاء التحرير'};
+$('edone').onclick=()=>$('edt').click();
+document.addEventListener('selectionchange',()=>{const n=getSelection().anchorNode;if(n&&($('exam').contains(n)||$('key').contains(n)))lastNode=n});
+const pane=()=>$('key').classList.contains('hide')?$('exam'):$('key');
+const closest=sel=>{let n=lastNode;if(!n)return null;n=n.nodeType===3?n.parentElement:n;return n&&n.closest(sel)&&pane().contains(n)?n.closest(sel):null};
+$('eadd').onclick=()=>{const d=document.createElement('div');d.className='q';d.innerHTML='<b>+)</b> سؤال جديد <small>(1)</small>';const at=closest('.q');if(at)at.after(d);else{const fr=pane().querySelector('.fr')||pane();fr.appendChild(d)}d.scrollIntoView({block:'center'})};
+$('edel').onclick=()=>{const el=closest('.q')||closest('.pa')||closest('h3');if(!el){st('اضغط داخل السؤال أولاً ثم «حذف المحدد»');return}el.remove();lastNode=null};
+$('eundo').onclick=()=>{if(!confirm('العودة إلى الأصل وإلغاء كل تعديلاتك على هذا النموذج؟'))return;if(editing)editing=false;delete EDIT[cur];delete EDITK[cur];['exam','key'].forEach(i=>$(i).contentEditable='false');$('etb').classList.add('hide');$('ehint').classList.add('hide');$('edt').textContent='✏️ تحرير الامتحان';draw()};
+// ---- بنك الامتحانات
+let EX=[];try{EX=JSON.parse(LS.g('exams')||'[]')}catch(e){}
+function saveEx(){try{localStorage.setItem('exams',JSON.stringify(EX));return true}catch(e){st('تعذر الحفظ: المساحة ممتلئة. صدّر الامتحانات القديمة ثم احذفها');return false}}
+function snapHdr(){const v={},c={};H.forEach(h=>{v[h[0]]=$('v_'+h[0]).value;c[h[0]]=$('c_'+h[0]).checked});return{v,c,ins:$('ins').value,ic:$('c_ins').checked}}
+function restoreHdr(o){if(!o)return;H.forEach(h=>{if(o.v&&h[0] in o.v)$('v_'+h[0]).value=o.v[h[0]];if(o.c&&h[0] in o.c)$('c_'+h[0]).checked=o.c[h[0]]});if(o.ins!=null)$('ins').value=o.ins;if(o.ic!=null)$('c_ins').checked=o.ic}
+$('sx').onclick=()=>{if(editing)endEdit();if(!VERS.length)return;
+ const t=($('v_subj').value.trim()||'امتحان')+' — '+($('v_exam').value.trim()||'')+' — '+new Date().toLocaleDateString('ar-EG');
+ EX.unshift({id:Date.now(),title:t,book:bk(),vers:VERS,edit:EDIT,editk:EDITK,hdr:snapHdr(),types:TYPES});
+ if(saveEx())st('حُفظ في بنك الامتحانات ✅')};
+function drawExams(){$('einfo').textContent=EX.length+' امتحان محفوظ';
+ $('elist').innerHTML=EX.map(x=>`<div class="ex"><b>${esc(x.title)}</b><div class="sub" style="margin:2px 0">${(x.vers[0]||[]).length} سؤال × ${x.vers.length} نماذج</div><div class="row"><button class="s" data-ea="open" data-id="${x.id}">📂 فتح وتعديل</button><button class="s" data-ea="exp" data-id="${x.id}">⬆️ تصدير</button><button class="s" data-ea="del" data-id="${x.id}">🗑 حذف</button></div></div>`).join('')||'<p class="sub">لا توجد امتحانات محفوظة بعد. أنشئ امتحاناً ثم اضغط «احفظ في بنك الامتحانات».</p>'}
+$('elist').addEventListener('click',async e=>{const a=e.target.dataset.ea;if(!a)return;const x=EX.find(q=>String(q.id)===e.target.dataset.id);if(!x)return;
+ if(a==='open'){VERS=x.vers;EDIT=x.edit||[];EDITK=x.editk||[];cur=0;if(x.types){TYPES=x.types;drawTypes()}restoreHdr(x.hdr);last=VERS[0];show('create');draw();$('out').classList.remove('hide');st('تم فتح الامتحان');$('out').scrollIntoView({behavior:'smooth'})}
+ else if(a==='exp')await save('امتحان-'+(x.book||'')+'.json','application/json',JSON.stringify(x));
+ else if(a==='del'&&confirm('حذف هذا الامتحان من البنك؟')){EX=EX.filter(q=>q!==x);saveEx();drawExams()}});
+$('eimp').onclick=()=>$('eimpf').click();
+$('eimpf').onchange=async e=>{try{let o=JSON.parse(await e.target.files[0].text());if(!Array.isArray(o))o=[o];let n=0;o.forEach(x=>{if(x&&Array.isArray(x.vers)){x.id=Date.now()+n;EX.unshift(x);n++}});if(!n)throw 0;saveEx();drawExams();st('تم استيراد '+n+' امتحان')}catch(x){st('ملف الامتحان غير صالح')}e.target.value=''};
+
+// ---- تصدير DOCX (مكتبة داخلية بلا إنترنت)
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;
+ const w16=(a,v)=>a.push(v&255,(v>>8)&255),w32=(a,v)=>a.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255);
+ files.forEach(f=>{const nm=te.encode(f.n),d=typeof f.d==='string'?te.encode(f.d):f.d,c=crc32(d);
+  const h=[];w32(h,0x04034b50);w16(h,20);w16(h,0x0800);w16(h,0);w16(h,0);w16(h,0x21);w32(h,c);w32(h,d.length);w32(h,d.length);w16(h,nm.length);w16(h,0);
+  parts.push(new Uint8Array(h),nm,d);
+  const e=[];w32(e,0x02014b50);w16(e,20);w16(e,20);w16(e,0x0800);w16(e,0);w16(e,0);w16(e,0x21);w32(e,c);w32(e,d.length);w32(e,d.length);w16(e,nm.length);w16(e,0);w16(e,0);w16(e,0);w16(e,0);w32(e,0);w32(e,off);
+  cen.push(new Uint8Array(e),nm);off+=h.length+nm.length+d.length});
+ let cs=0;cen.forEach(x=>cs+=x.length);const end=[];w32(end,0x06054b50);w16(end,0);w16(end,0);w16(end,files.length);w16(end,files.length);w32(end,cs);w32(end,off);w16(end,0);
+ return new Blob([...parts,...cen,new Uint8Array(end)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const xe=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hx=c=>String(c||'#000000').replace('#','').toUpperCase();
+const lighten=(c,k)=>{c=hx(c);return[0,2,4].map(i=>Math.round(255-(255-parseInt(c.substr(i,2),16))*k).toString(16).padStart(2,'0')).join('').toUpperCase()};
+const PG={A4:[11906,16838],A5:[8391,11906],Letter:[12240,15840]};
+async function imgPng(src){return new Promise(r=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);const d=c.toDataURL('image/png').split(',')[1],bin=atob(d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);r({u,w:im.naturalWidth,h:im.naturalHeight})};im.onerror=()=>r(null);im.src=src})}
+async function docxBlob(key){
+ if(editing)endEdit();
+ const F=$('font').value.replace(/^CF\d+$/,'Arial'),C=hx($('color').value),HC=hx($('hcol').value),SC=hx($('shcol').value),QC=hx($('qcol').value);
+ const ts=Math.round((+$('ts').value||14)*1.5),hs=Math.round((+$('hs').value||17)*1.5);
+ const land=$('orient').value==='landscape';let[pw,ph]=PG[$('psize').value]||PG.A4;if(land)[pw,ph]=[ph,pw];const M=850,CW=pw-2*M;
+ const media=[];let body='';
+ const run=(t,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="${F}" w:hAnsi="${F}" w:cs="${F}"/>${o.b?'<w:b/><w:bCs/>':''}<w:color w:val="${o.c||'000000'}"/><w:sz w:val="${o.sz||ts}"/><w:szCs w:val="${o.sz||ts}"/><w:rtl/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+ const bd=(col,sz,sides)=>`<w:pBdr>${(sides||['top','left','bottom','right']).map(s=>`<w:${s} w:val="single" w:sz="${sz}" w:space="4" w:color="${col}"/>`).join('')}</w:pBdr>`;
+ const para=(runs,o={})=>`<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.bd||''}${o.shade?`<w:shd w:val="clear" w:color="auto" w:fill="${o.shade}"/>`:''}<w:bidi/><w:spacing w:before="${o.before||0}" w:after="${o.after==null?80:o.after}"/>${o.ind?`<w:ind w:start="${o.ind}" w:left="${o.ind}"/>`:''}${o.center?'<w:jc w:val="center"/>':''}</w:pPr>${runs}</w:p>`;
+ const tbl=(rows,borders)=>{const n=Math.max(...rows.map(r=>r.length)),cw=Math.floor(CW/n);const bs=borders?['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="888888"/>`).join(''):'';
+  return `<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="${CW}" w:type="dxa"/><w:tblBorders>${bs}</w:tblBorders></w:tblPr><w:tblGrid>${('<w:gridCol w:w="'+cw+'"/>').repeat(n)}</w:tblGrid>${rows.map(r=>`<w:tr>${r.map(c=>`<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/></w:tcPr>${c}</w:tc>`).join('')}${r.length<n?`<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/></w:tcPr>${para('')}</w:tc>`.repeat(n-r.length):''}</w:tr>`).join('')}</w:tbl>`+para('',{after:40})};
+ const runsOf=(el,def)=>{let r='';el.childNodes.forEach(n=>{if(n.nodeType===3){if(n.textContent.trim()||n.textContent===' ')r+=run(n.textContent.replace(/\u00a0/g,' '),def)}else if(n.nodeName==='B')r+=run(n.textContent,{...def,b:1,c:QC});else if(n.nodeName==='SMALL')r+=run(n.textContent,{...def,c:QC,sz:Math.round(ts*.85)});else if(!/^(DIV|TABLE)$/.test(n.nodeName))r+=run(n.textContent,def)});return r};
+ async function pic(src){const p=await imgPng(src);if(!p)return'';const id=media.length+1;media.push(p.u);let w=p.w*9525,h=p.h*9525;const mw=CW*635,mh=1700000;const k=Math.min(1,mw/w,mh/h);w=Math.round(w*k);h=Math.round(h*k);
+  return para(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${w}" cy="${h}"/><wp:docPr id="${id}" name="img${id}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="img${id}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId${100+id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`,{center:1})}
+ async function walk(el){for(const n of el.children){const cl=n.classList;
+  if(cl.contains('fr')||n.tagName==='DIV'&&!cl.length&&n.children.length){await walk(n);continue}
+  if(cl.contains('hd')){for(const c of n.childNodes){if(c.nodeType===3){if(c.textContent.trim())body+=para(run(c.textContent.trim(),{b:1,c:C,sz:hs+4}),{center:1})}
+    else if(c.nodeName==='H2')body+=para(run(c.textContent,{b:1,c:C,sz:hs+6}),{center:1});
+    else if(c.nodeName==='IMG')body+=await pic(c.src);
+    else if(c.classList&&c.classList.contains('hg')){const cells=[...c.children].map(d=>para(runsOf(d,{sz:Math.round(ts*.9)}),{after:20}));const rows=[];for(let i=0;i<cells.length;i+=2)rows.push(cells.slice(i,i+2));body+=tbl(rows,false)}
+    else if(c.textContent&&c.textContent.trim()){for(const im of (c.querySelectorAll?c.querySelectorAll('img'):[]))body+=await pic(im.src);body+=para(run(c.textContent.trim(),{c:C}),{center:1})}}
+   body+=para('',{bd:bd(C,12,['bottom']),after:120});continue}
+  if(cl.contains('ins')){body+=para(runsOf(n,{sz:Math.round(ts*.9)}),{bd:bd('888888',4),after:120});continue}
+  if(n.tagName==='H3'){const sp=[...n.children].map(x=>x.textContent);body+=para(run(sp.join('     '),{b:1,c:HC,sz:hs}),{keep:1,before:160,shade:$('shade').value==='1'?lighten(SC,.2):null,bd:bd(C,8,['bottom'])});continue}
+  if(cl.contains('pa')){body+=para(run(n.textContent,{}),{shade:'F2F2F2',bd:bd('BBBBBB',4)});continue}
+  if(cl.contains('q')){body+=para(runsOf(n,{}),{after:60,keep:1});
+   for(const c of n.children){if(c.classList.contains('o')){const sp=[...c.children].map(x=>x.textContent);for(let i=0;i<sp.length;i+=2)body+=para(run(sp.slice(i,i+2).join('          '),{}),{ind:360,after:20})}
+    else if(c.tagName==='TABLE'){body+=tbl([...c.rows].map(r=>[...r.cells].map(td=>para(run(td.textContent,{}),{after:20}))),true)}
+    else if(c.classList.contains('an'))body+=para(run(c.textContent,{c:'0A6A50',sz:Math.round(ts*.9)}),{ind:360,after:20});
+    else if(c.classList.contains('sr'))body+=para(run(c.textContent,{c:'666666',sz:Math.round(ts*.75)}),{ind:360,after:60})}
+   continue}
+  if(n.textContent&&n.textContent.trim())body+=para(run(n.textContent.trim(),{}),{})}}
+ for(let vi=0;vi<VERS.length;vi++){const t=document.createElement('div');t.innerHTML=(key?EDITK[vi]:EDIT[vi])||build(key,vi);await walk(t);if(vi<VERS.length-1)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>'}
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="${pw}" w:h="${ph}"${land?' w:orient="landscape"':''}/><w:pgMar w:top="${M}" w:right="${M}" w:bottom="${M}" w:left="${M}" w:header="400" w:footer="400" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`;
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${F}" w:hAnsi="${F}" w:cs="${F}"/><w:sz w:val="${ts}"/><w:szCs w:val="${ts}"/><w:lang w:val="ar-SA" w:bidi="ar-SA"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`;
+ const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${media.map((_,i)=>`<Relationship Id="rId${101+i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${i+1}.png"/>`).join('')}</Relationships>`;
+ const files=[{n:'[Content_Types].xml',d:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`},
+  {n:'_rels/.rels',d:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},
+  {n:'word/document.xml',d:doc},{n:'word/styles.xml',d:styles},{n:'word/_rels/document.xml.rels',d:rels},...media.map((u,i)=>({n:'word/media/image'+(i+1)+'.png',d:u}))];
+ return zipStore(files)}
+$('sdx').onclick=async()=>{if(!VERS.length)return;try{st('جاري إنشاء ملفات Word...');await save(nm()+'.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document',await docxBlob(false));await save(nm()+'-إجابة.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document',await docxBlob(true))}catch(e){st('تعذر إنشاء docx: '+(e.message||e))}};
+// ---- تصدير PDF
+async function pdfBlob(key){
+ if(editing)endEdit();
+ if(!window.html2pdf)throw new Error('مكتبة PDF تحتاج اتصالاً بالإنترنت');
+ const land=$('orient').value==='landscape',sz=$('psize').value;const mm={A4:[210,297],A5:[148,210],Letter:[216,279]}[sz]||[210,297];const wmm=(land?mm[1]:mm[0])-30;
+ const el=document.createElement('div');el.className='pdfc';el.style.cssText='position:fixed;left:-99999px;top:0;background:#fff;direction:rtl;width:'+Math.round(wmm*3.7795)+'px';
+ const st0=document.createElement('style');st0.textContent=css('.pdfc');
+ el.innerHTML=VERS.map((_,vi)=>`<div style="page-break-after:always">${(key?EDITK[vi]:EDIT[vi])||build(key,vi)}</div>`).join('');el.prepend(st0);document.body.appendChild(el);
+ try{await document.fonts.ready;
+  return await html2pdf().set({margin:[15,15,15,15],image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},jsPDF:{unit:'mm',format:sz.toLowerCase()==='letter'?'letter':sz.toLowerCase(),orientation:land?'landscape':'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.q','h3','.pa','.hd','tr']}}).from(el).outputPdf('blob')}
+ finally{el.remove()}}
+$('spdf').onclick=async()=>{if(!VERS.length)return;try{st('جاري إنشاء PDF... قد يستغرق دقيقة');await save(nm()+'.pdf','application/pdf',await pdfBlob(false));await save(nm()+'-إجابة.pdf','application/pdf',await pdfBlob(true))}catch(e){st('تعذر إنشاء PDF: '+(e.message||e))}};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
